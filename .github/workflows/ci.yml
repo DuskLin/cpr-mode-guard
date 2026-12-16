@@ -20,7 +20,7 @@ jobs:
             target: x86_64-unknown-linux-gnu
           - runner: ubuntu-24.04-arm
             target: aarch64-unknown-linux-gnu
-          - runner: macos-15
+          - runner: macos-15-intel
             target: aarch64-apple-darwin
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
@@ -46,9 +46,15 @@ jobs:
       - run: cargo test --locked
       - name: Install the matching CPR packaging CLI
         run: cargo install --locked --git https://github.com/zyycn/codex-proxy-rs.git --rev "$SDK_REV" codex-proxy-plugin-cli
+      - name: Install the Apple Silicon target on the Intel runner
+        if: runner.os == 'macOS'
+        run: rustup target add "$PLUGIN_TARGET"
       - name: Build and verify the plugin
         run: |
           bash scripts/package "$PLUGIN_TARGET"
+          if [[ "$RUNNER_OS" == macOS ]]; then
+            lipo "target/$PLUGIN_TARGET/release/mode-guard" -verify_arch arm64
+          fi
           cd dist
           shasum -a 256 -c ./*.sha256
           tar -xOzf ./*.tar.gz plugin.json | jq -e --arg target "$PLUGIN_TARGET" '

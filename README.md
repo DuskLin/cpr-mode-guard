@@ -64,7 +64,7 @@ git config --local core.hooksPath .githooks
 
 ## 持续集成与发布
 
-[GitHub Actions](https://github.com/DuskLin/cpr-mode-guard/actions/workflows/ci.yml) 在推送到 `main`、提交或更新 PR、推送 `v*` 标签和手动运行时，分别在 Linux x86-64、Linux ARM64 和 macOS Apple Silicon 上检查格式、执行 Clippy 和测试、构建并校验安装包。在运行详情的 Artifacts 区下载对应平台的压缩文件，解压后取其中的 `.tar.gz` 和 `.sha256` 文件。
+[GitHub Actions](https://github.com/DuskLin/cpr-mode-guard/actions/workflows/ci.yml) 在推送到 `main`、提交或更新 PR、推送 `v*` 标签和手动运行时，检查格式，执行 Clippy 和测试，生成并校验三个平台的安装包。Linux 使用对应架构的运行机。macOS 使用 Intel 运行机执行测试并交叉编译 Apple Silicon 安装包，打包后校验 ARM64 架构。在运行详情的 Artifacts 区下载对应平台的压缩文件，解压后取其中的 `.tar.gz` 和 `.sha256` 文件。
 
 仅推送版本标签时自动发布 GitHub Release。标签必须与 `plugin.json` 和 `Cargo.toml` 中的版本一致，例如版本 `0.2.0` 对应 `v0.2.0`。三个平台全部通过后才会发布。带预发行后缀的标签生成预发行版，已有版本的附件不会被覆盖。
 
