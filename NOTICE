@@ -1,7 +1,7 @@
 CPR Mode Guard
 Copyright 2026 DuskLin and contributors
 
-The middleware entry point and packaging script are adapted from CPR Plan Router
+The middleware entry point, packaging script and CI workflow are adapted from CPR Plan Router
 under the Apache License, Version 2.0.
 https://github.com/DuskLin/cpr-plan-router/tree/v0.2.3
 

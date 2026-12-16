@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# 从索引导出本次实际提交的内容，避免未暂存的修复掩盖编译错误
+root=$(git rev-parse --show-toplevel)
+snapshot=$(mktemp -d "${TMPDIR:-/tmp}/cpr-mode-guard.XXXXXXXX")
+trap 'rm -rf -- "$snapshot"' EXIT
+git checkout-index --all --prefix="$snapshot/"
+cd "$snapshot"
+cargo build --locked --release --all-targets --target-dir "$root/target/pre-commit"

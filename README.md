@@ -9,7 +9,7 @@
 3. 在 CPR 的「插件管理」里选择「安装」→「上传包」，核对发布者 `dusklin`、名称、版本、平台和摘要，确认信任后安装。插件与宿主使用相同的系统身份运行。
 4. 打开「Codex 模式限制」→「设置」调整开关和提示，在「高级设置」中按需限定 Client Key、账号分组和模型。确认实例状态为运行中。
 
-也可以从 GitHub 安装，仓库填 `DuskLin/cpr-mode-guard`，标签留空选择最新稳定版。私有仓库需在 CPR 中选择有读取权限的下载凭据。
+也可以在 CPR 的「插件管理」中选择 GitHub 安装，仓库填 `DuskLin/cpr-mode-guard`，标签留空选择最新稳定版。公开仓库无需配置下载凭据。
 
 | 网关运行环境 | 安装包名称后缀 |
 | --- | --- |
@@ -52,7 +52,23 @@
 - HTTP 和 SSE 拒绝时返回 403 JSON。WebSocket 返回一组本地事件，从 `response.created` 到状态为 403 的 `error`。两条路径均使用 `error.code = codex_mode_blocked`，提示位于 `error.message`。
 - 客户端或中间代理可以删除或修改元数据。需要控制实际资源用量时，请同时设置网关并发或预算限制。
 
-## 构建和测试
+## 提交前检查
+
+首次克隆后在仓库根目录执行一次，启用本仓库的提交钩子。
+
+```sh
+git config --local core.hooksPath .githooks
+```
+
+每次提交前，钩子将暂存内容导出到临时目录并执行 `cargo build --locked --release --all-targets`，编译失败会中止提交。未暂存的修改不参与检查。可用 `git hook run pre-commit` 单独验证暂存内容。
+
+## 持续集成与发布
+
+[GitHub Actions](https://github.com/DuskLin/cpr-mode-guard/actions/workflows/ci.yml) 在推送到 `main`、提交或更新 PR、推送 `v*` 标签和手动运行时，分别在 Linux x86-64、Linux ARM64 和 macOS Apple Silicon 上检查格式、执行 Clippy 和测试、构建并校验安装包。在运行详情的 Artifacts 区下载对应平台的压缩文件，解压后取其中的 `.tar.gz` 和 `.sha256` 文件。
+
+仅推送版本标签时自动发布 GitHub Release。标签必须与 `plugin.json` 和 `Cargo.toml` 中的版本一致，例如版本 `0.2.0` 对应 `v0.2.0`。三个平台全部通过后才会发布。带预发行后缀的标签生成预发行版，已有版本的附件不会被覆盖。
+
+## 本地构建和测试
 
 使用 Rust 1.99.1，按 [CPR Plugin CLI 文档](https://github.com/zyycn/codex-proxy-rs/blob/15a7b256e1865a7b372b3200c061b33f0bab0bf6/backend/apps/plugin-cli/README.md) 安装 `cpr-plugin`，或通过 `PLUGIN_CLI` 指定其路径。
 
