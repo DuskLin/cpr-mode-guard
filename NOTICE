@@ -1,0 +1,10 @@
+CPR Mode Guard
+Copyright 2026 DuskLin and contributors
+
+The middleware entry point and packaging script are adapted from CPR Plan Router
+under the Apache License, Version 2.0.
+https://github.com/DuskLin/cpr-plan-router/tree/v0.2.3
+
+The selection of Codex turn metadata follows Codex Proxy RS under the
+Apache License, Version 2.0.
+https://github.com/zyycn/codex-proxy-rs/tree/15a7b256e1865a7b372b3200c061b33f0bab0bf6

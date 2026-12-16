@@ -1,0 +1,45 @@
+{
+  "manifestVersion": 2,
+  "publisher": "dusklin",
+  "name": "mode-guard",
+  "displayName": "Codex 模式限制",
+  "description": "分别控制 Ultra 和 Persistent，拒绝时向客户端返回自定义提示",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "engines": { "codex-proxy-rs": ">=3.65.0, <=3.66.0-rc.3" },
+  "main": "bin/mode-guard",
+  "runtime": "trustedProcess",
+  "contributes": {
+    "middleware": {
+      "version": 6,
+      "stages": ["request"],
+      "inputFormats": ["openai"],
+      "outputFormats": ["openai"]
+    }
+  },
+  "configurationSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["blockUltra", "blockPersistent", "errorMessage"],
+    "properties": {
+      "blockUltra": {
+        "type": "boolean",
+        "title": "禁用 Ultra",
+        "default": true
+      },
+      "blockPersistent": {
+        "type": "boolean",
+        "title": "禁用 Persistent",
+        "default": false
+      },
+      "errorMessage": {
+        "type": "string",
+        "title": "拒绝提示",
+        "description": "用 {{reasoning_effort}} 显示当前模式名称。提示会直接发给用户，请勿填写敏感信息。",
+        "minLength": 1,
+        "maxLength": 512,
+        "default": "当前模式 {{reasoning_effort}} 已被禁止，请切换其他推理档位。"
+      }
+    }
+  }
+}

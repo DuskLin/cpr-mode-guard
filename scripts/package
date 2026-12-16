@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+target="${1:-$(rustc -vV | awk '/^host: / {print $2}')}"
+cli="${PLUGIN_CLI:-cpr-plugin}"
+case "$target" in
+  x86_64-unknown-linux-gnu|aarch64-unknown-linux-gnu|aarch64-apple-darwin) ;;
+  *) echo "不支持的目标平台 $target" >&2; exit 1 ;;
+esac
+cargo build --locked --release --target "$target"
+"$cli" package --manifest plugin.json --binary "${CARGO_TARGET_DIR:-target}/$target/release/mode-guard" \
+  --target "$target" --output-dir dist
