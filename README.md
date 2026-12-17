@@ -1,6 +1,6 @@
 # CPR Mode Guard
 
-在 Codex Proxy RS 中独立禁用或放行 Ultra 和 Persistent。受限请求在选路和选号前返回 403，提示文字可在插件设置中修改。
+在 Codex Proxy RS 中独立禁用或放行 Ultra 和 Persistent。受限请求在选路和选号前返回 400，提示文字可在插件设置中修改。
 
 ## 安装
 
@@ -61,8 +61,14 @@
 
 - HTTP 和 SSE 优先读取 `x-codex-turn-metadata` 请求头。WebSocket 优先读取当前帧 `client_metadata` 内的同名字段，握手头仅在宿主提供的首次请求可用。
 - 只匹配元数据中的 `reasoning_effort`。带非空 `subagent_kind` 的子代理、普通 XHigh、Max 以及缺少可识别元数据的请求放行。插件不根据正文推理强度、消息历史或加速档位推断模式。
-- HTTP 和 SSE 拒绝时返回 403 JSON。WebSocket 返回一组本地事件，从 `response.created` 到状态为 403 的 `error`。两条路径均使用 `error.code = codex_mode_blocked`，提示位于 `error.message`。
+- HTTP 和 SSE 拒绝时返回 400 JSON。WebSocket 返回一组本地事件，从 `response.created` 到状态为 400 的 `error`。两条路径均使用 `error.code = codex_mode_blocked`，提示位于 `error.message`。
 - 客户端或中间代理可以删除或修改元数据。需要控制实际资源用量时，请同时设置网关并发或预算限制。
+
+## 接入 Sub2API
+
+从 v0.1.2 开始，受限预设返回 HTTP 400，WebSocket 的错误事件也使用 400。错误类型为 `invalid_request_error`，错误码仍是 `codex_mode_blocked`。这样可以避免 Sub2API 默认的 OpenAI 403 账号冷却和换号逻辑。
+
+原生 Responses 路径会保留错误码和提示。启用 OpenAI 透传时，Sub2API 可能将提示替换为通用文案。需要显示原提示时，可以在 Sub2API 中为 OpenAI 设置错误透传规则，同时匹配状态码 `400` 和关键词 `codex_mode_blocked`，开启状态码和响应体透传。自定义临时不可调度规则、池模式重试列表和提示中的限流关键词仍可能影响处理结果。
 
 ## 提交前检查
 

@@ -64,9 +64,22 @@ async fn filter(call: RequestCall, policy: Arc<Policy>) -> Result<MiddlewareResp
     ))
 }
 
+// 禁用预设只影响当前请求，403 会让 Sub2API 将上游账号标记为不可用
+const BAD_REQUEST: u16 = 400;
+
+fn rejection_error(message: &str) -> Value {
+    json!({"type":"invalid_request_error","code":"codex_mode_blocked","message":message})
+}
+
+fn websocket_error(id: &str, error: &Value) -> Value {
+    json!({
+        "type":"error","sequence_number":1,"status":BAD_REQUEST,"error":error,
+        "response":{"id":id,"object":"response","status":"failed","error":error,"output":[]}
+    })
+}
+
 fn reject(transport: MiddlewareTransport, request_id: &str, message: &str) -> MiddlewareResponse {
-    let error =
-        json!({"type":"invalid_request_error","code":"codex_mode_blocked","message":message});
+    let error = rejection_error(message);
     let frame = |v: Value, last| MiddlewareBodyFrame::new(v.to_string().into_bytes(), last);
     if transport == MiddlewareTransport::WebSocket {
         // CPR 校验本地生成的事件序列，开始和失败终态必须使用同一个响应 ID
@@ -75,13 +88,10 @@ fn reject(transport: MiddlewareTransport, request_id: &str, message: &str) -> Mi
             "type":"response.created","sequence_number":0,
             "response":{"id":id,"object":"response","status":"in_progress","output":[]}
         });
-        let end = json!({
-            "type":"error","sequence_number":1,"status":403,"error":error,
-            "response":{"id":id,"object":"response","status":"failed","error":error,"output":[]}
-        });
+        let end = websocket_error(&id, &error);
         return MiddlewareResponse::direct(
             "openai",
-            403,
+            BAD_REQUEST,
             vec![],
             MiddlewareBody::from_frames(
                 MiddlewareBodyFraming::JsonDocument,
@@ -92,7 +102,7 @@ fn reject(transport: MiddlewareTransport, request_id: &str, message: &str) -> Mi
     // HTTP 非成功响应按原始字节交付，JSON 类型由响应头声明
     MiddlewareResponse::direct(
         "openai",
-        403,
+        BAD_REQUEST,
         vec![MiddlewareHeader {
             name: "content-type".into(),
             value: b"application/json".to_vec(),
@@ -103,3 +113,7 @@ fn reject(transport: MiddlewareTransport, request_id: &str, message: &str) -> Mi
         ),
     )
 }
+
+#[cfg(test)]
+#[path = "../tests/contract/rejection.rs"]
+mod rejection;
