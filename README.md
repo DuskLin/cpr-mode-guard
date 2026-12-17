@@ -17,7 +17,7 @@
 | Linux ARM64 | `aarch64-unknown-linux-gnu.tar.gz` |
 | macOS Apple Silicon | `aarch64-apple-darwin.tar.gz` |
 
-清单声明的宿主版本为 `>=3.65.0, <=3.66.0-rc.3`，使用清单 v2、RPC v7 和中间件 v6。Linux 包面向 glibc 环境。
+支持 CPR 正式版 `>=3.65.0, <=3.66.0`，使用清单 v2、RPC v7 和中间件 v6。Linux 包面向 glibc 环境。仍使用 CPR 3.66.0-rc.1 至 rc.3 时，请保留 [v0.1.2](https://github.com/DuskLin/cpr-mode-guard/releases/tag/v0.1.2)。
 
 ## 选择生效的 API 密钥
 
@@ -57,7 +57,7 @@
 
 ## 适用范围
 
-插件只处理外部 `/v1/responses` 生成请求。它按 [CPR 的主线程预设语义](https://github.com/zyycn/codex-proxy-rs/blob/15a7b256e1865a7b372b3200c061b33f0bab0bf6/backend/crates/gateway-protocol/src/openai/codex.rs#L182-L190) 解析轮次元数据。
+插件只处理外部 `/v1/responses` 生成请求。它按 [CPR 的主线程预设语义](https://github.com/zyycn/codex-proxy-rs/blob/6481662f93f88dc9afe699d9507b7df8c063b11c/backend/crates/gateway-protocol/src/openai/codex.rs#L182-L190) 解析轮次元数据。
 
 - HTTP 和 SSE 优先读取 `x-codex-turn-metadata` 请求头。WebSocket 优先读取当前帧 `client_metadata` 内的同名字段，握手头仅在宿主提供的首次请求可用。
 - 只匹配元数据中的 `reasoning_effort`。带非空 `subagent_kind` 的子代理、普通 XHigh、Max 以及缺少可识别元数据的请求放行。插件不根据正文推理强度、消息历史或加速档位推断模式。
@@ -88,7 +88,7 @@ git config --local core.hooksPath .githooks
 
 ## 本地构建和测试
 
-使用 Rust 1.99.1，按 [CPR Plugin CLI 文档](https://github.com/zyycn/codex-proxy-rs/blob/15a7b256e1865a7b372b3200c061b33f0bab0bf6/backend/apps/plugin-cli/README.md) 安装 `cpr-plugin`，或通过 `PLUGIN_CLI` 指定其路径。
+使用 Rust 1.99.1，按 [CPR 3.66.0 Plugin CLI 文档](https://github.com/zyycn/codex-proxy-rs/blob/6481662f93f88dc9afe699d9507b7df8c063b11c/backend/apps/plugin-cli/README.md) 安装 `cpr-plugin`，或通过 `PLUGIN_CLI` 指定其路径。
 
 ```sh
 cargo fmt --check
