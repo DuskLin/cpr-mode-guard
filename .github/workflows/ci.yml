@@ -59,7 +59,7 @@ jobs:
           shasum -a 256 -c ./*.sha256
           tar -xOzf ./*.tar.gz plugin.json | jq -e --arg target "$PLUGIN_TARGET" '
             .publisher == "dusklin" and .name == "mode-guard" and
-            .package.protocolVersion == 7 and
+            .package.protocolVersion == 9 and .contributes.middleware.version == 7 and
             .package.target.architecture == ($target | split("-")[0]) and
             .package.target.os == (if ($target | endswith("darwin")) then "macos" else "linux" end)'
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
