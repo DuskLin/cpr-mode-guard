@@ -1,6 +1,6 @@
 # CPR Mode Guard
 
-本版仅适用于 CPR 3.70.0 正式版。CPR 3.68.1 请保留 [v0.1.5](https://github.com/DuskLin/cpr-mode-guard/releases/tag/v0.1.5)。升级前请备份配置和实例数据。
+本版支持 CPR 3.70.0 至 3.71.0 正式版。CPR 3.68.1 请保留 [v0.1.5](https://github.com/DuskLin/cpr-mode-guard/releases/tag/v0.1.5)。升级前请备份配置和实例数据。
 
 在 Codex Proxy RS 中独立禁用或放行 Ultra 和 Persistent。受限请求在选路和选号前返回 400，提示文字可在插件设置中修改。
 
@@ -19,7 +19,7 @@
 | Linux ARM64 | `aarch64-unknown-linux-gnu.tar.gz` |
 | macOS Apple Silicon | `aarch64-apple-darwin.tar.gz` |
 
-支持 CPR 正式版 `=3.70.0`，使用清单 v2、RPC v9 和中间件 v7。Linux 包面向 glibc 环境。仍使用 CPR 3.66.0-rc.1 至 rc.3 时，请保留 [v0.1.2](https://github.com/DuskLin/cpr-mode-guard/releases/tag/v0.1.2)。
+支持 CPR 正式版 `>=3.70.0, <=3.71.0`，使用清单 v2、RPC v9 和中间件 v7。Linux 包面向 glibc 环境。仍使用 CPR 3.66.0-rc.1 至 rc.3 时，请保留 [v0.1.2](https://github.com/DuskLin/cpr-mode-guard/releases/tag/v0.1.2)。
 
 ## 选择生效的 API 密钥
 
@@ -27,8 +27,8 @@
 
 | 需要的范围 | 操作 |
 | --- | --- |
-| 仅指定的多个 Key | 打开请求中间件，取消勾选「应用于所有请求」，在「API密钥」中多选。只按 Key 筛选时，账号分组和模型范围留空 |
-| 所有 Key | 打开请求中间件，勾选「应用于所有请求」。以后新建的 Key 也会生效 |
+| 仅指定的多个 Key | 打开请求中间件，选择「自定义范围」（3.70.0 取消勾选「应用于所有请求」），在「API密钥」中多选。只按 Key 筛选时，账号分组和模型范围留空 |
+| 所有 Key | 打开请求中间件，选择「所有请求」（3.70.0 勾选「应用于所有请求」）。以后新建的 Key 也会生效 |
 | 所有 Key 都不拦截 | 关闭「请求中间件 · 请求开始」。若希望暂时放行并保留已选 Key，直接停用插件，恢复时再启用 |
 
 同一列表内选中任意一个 Key 即可命中。如果同时限制账号分组或模型，请求还需满足这些条件。**清空密钥列表表示不限制 Key**，不要用清空列表来关闭拦截。
@@ -59,7 +59,7 @@
 
 ## 适用范围
 
-插件只处理外部 `/v1/responses` 生成请求。它按 [CPR 的主线程预设语义](https://github.com/zyycn/codex-proxy-rs/blob/e110812fe1b6726459ce709ec11e7cb4f59c9643/backend/crates/gateway-protocol/src/openai/codex.rs#L194-L202) 解析轮次元数据。
+插件只处理外部 `/v1/responses` 生成请求。它按 [CPR 的主线程预设语义](https://github.com/zyycn/codex-proxy-rs/blob/8f13e01dc723aa819475e921c8bc2655e00089af/backend/crates/gateway-protocol/src/openai/codex.rs#L194-L202) 解析轮次元数据。
 
 - HTTP 和 SSE 优先读取 `x-codex-turn-metadata` 请求头。WebSocket 优先读取当前帧 `client_metadata` 内的同名字段，握手头仅在宿主提供的首次请求可用。
 - 只匹配元数据中的 `reasoning_effort`。带非空 `subagent_kind` 的子代理、普通 XHigh、Max 以及缺少可识别元数据的请求放行。插件不根据正文推理强度、消息历史或加速档位推断模式。
@@ -90,7 +90,7 @@ git config --local core.hooksPath .githooks
 
 ## 本地构建和测试
 
-使用 Rust 1.99.1，按 [CPR 3.70.0 Plugin CLI 文档](https://github.com/zyycn/codex-proxy-rs/blob/e110812fe1b6726459ce709ec11e7cb4f59c9643/backend/apps/plugin-cli/README.md) 安装 `cpr-plugin`，或通过 `PLUGIN_CLI` 指定其路径。
+使用 Rust 1.99.1，按 [CPR 3.71.0 Plugin CLI 文档](https://github.com/zyycn/codex-proxy-rs/blob/8f13e01dc723aa819475e921c8bc2655e00089af/backend/apps/plugin-cli/README.md) 安装 `cpr-plugin`，或通过 `PLUGIN_CLI` 指定其路径。
 
 ```sh
 cargo fmt --check
